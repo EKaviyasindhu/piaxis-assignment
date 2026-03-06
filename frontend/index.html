@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>PiAxis Detail Library</title>
+</head>
+
+<body>
+
+<h2>Detail Library</h2>
+
+<button onclick="loadDetails()">Load Details</button>
+
+<ul id="detailsList"></ul>
+
+<hr>
+
+<h3>Search Details</h3>
+
+<input type="text" id="searchInput" placeholder="Search details">
+<button onclick="searchDetails()">Search</button>
+
+<ul id="searchResults"></ul>
+
+<hr>
+
+<h3>Suggest Detail</h3>
+
+<label>Host Element</label>
+<input id="host">
+
+<label>Adjacent Element</label>
+<input id="adjacent">
+
+<label>Exposure</label>
+<input id="exposure">
+
+<button onclick="suggestDetail()">Suggest</button>
+
+<p id="suggestResult"></p>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000";
+
+async function loadDetails(){
+
+    const res = await fetch(API_URL + "/details");
+
+    const data = await res.json();
+
+    const list = document.getElementById("detailsList");
+
+    list.innerHTML = "";
+
+    data.forEach(d => {
+
+        const li = document.createElement("li");
+
+        li.innerText = d.title + " (" + d.category + ")";
+
+        list.appendChild(li);
+
+    });
+}
+
+async function searchDetails(){
+
+    const q = document.getElementById("searchInput").value;
+
+    const res = await fetch(API_URL + "/details/search?q=" + q);
+
+    const data = await res.json();
+
+    const list = document.getElementById("searchResults");
+
+    list.innerHTML = "";
+
+    data.forEach(d => {
+
+        const li = document.createElement("li");
+
+        li.innerText = d.title + " (" + d.category + ")";
+
+        list.appendChild(li);
+
+    });
+}
+
+async function suggestDetail(){
+
+    const host = document.getElementById("host").value.trim();
+    const adjacent = document.getElementById("adjacent").value.trim();
+    const exposure = document.getElementById("exposure").value.trim();
+
+    const res = await fetch(API_URL + "/suggest-detail",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body: JSON.stringify({
+            host_element: host,
+            adjacent_element: adjacent,
+            exposure: exposure
+        })
+
+    });
+
+    const data = await res.json();
+
+    document.getElementById("suggestResult").innerText =
+        data.suggested_detail || data.message;
+
+}
+
+</script>
+
+</body>
+</html>

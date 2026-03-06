@@ -1,0 +1,9 @@
+
+Organization:
+EKaviyasindhu's Org
+
+Project name:
+piaxis-local
+
+Supabase Database Pwd:
+Sucess@88888#
